@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8"/>
+    <title>Langton's ant</title>
+    <style>
+     * {
+       margin: 0;
+     }
+
+     main {
+       display: flex;
+       flex-wrap: wrap;
+       min-width: 100vw;
+       min-height: 100vh;
+       background-color: cornsilk;
+     }
+    </style>
+  </head>
+  <body>
+    <main></main>
+  </body>
+  <script>
+    const main   = document.querySelector("main");
+    const stride = 200;
+
+    for (let i = 0; i < stride*stride; ++i) {
+        const div        = document.createElement("div");
+        div.id           = `square-${i}`;
+        div.style.width  = "0.5vw";
+        div.style.height = "0.5vw";
+        main.appendChild(div)
+    }
+
+    const right     =  1;
+    const left      = -1;
+    const direction = [-1, -stride, 1, stride];
+
+    const ant = {
+      direction: 2, // start at `right` position
+      pos:       (stride/2) * stride + (stride/2),
+    }
+
+    function turn(n) {
+      const len = direction.length;
+      ant.direction = (((ant.direction+n)%len)+len)%len;
+    }
+
+    let prevEl = undefined;
+
+    function move() {
+      if (prevEl) {
+        if (prevEl.hasAttribute("data-mark")) {
+          prevEl.style.backgroundColor = "chocolate";
+        } else {
+          prevEl.style.backgroundColor = "burlywood";
+        }
+      }
+
+      ant.pos += direction[ant.direction];
+
+      const el = document.querySelector(`#square-${ant.pos}`);
+      if (el?.hasAttribute("data-mark")) {
+        el.removeAttribute("data-mark");
+        turn(right);
+      } else {
+        el.setAttribute("data-mark", "");
+        turn(left);
+      }
+      el.style.backgroundColor = "red";
+      prevEl = el;
+    }
+
+    const counterEl                 = document.createElement("div");
+    counterEl.style.position        = "fixed";
+    counterEl.style.backgroundColor = "coral";
+    counterEl.style.color           = "white";
+    counterEl.style.top             = "10px";
+    counterEl.style.left            = "10px";
+    counterEl.style.borderRadius    = "0.5rem";
+    counterEl.style.padding         = "1rem";
+    counterEl.innerText             = "0";
+
+    const maxSteps = 11000;
+    let counter = 0;
+    const interval = setInterval(() => {
+      if (counter >= maxSteps) {
+        clearInterval(interval);
+      }
+      counter += 1;
+      counterEl.innerText = `${counter} / ${maxSteps}`;
+      move();
+    }, 10);
+
+    main.appendChild(counterEl);
+  </script>
+</html>
